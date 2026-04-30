@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableVision — AI-Powered Document Table Extractor</title>
+  <meta name="description" content="Extract tabular data from financial documents using AI. Upload invoices, bank statements, receipts, and more — get structured tables instantly." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>" />
+  <link rel="stylesheet" href="./css/index.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <a href="/" class="logo">
+        <div class="logo-icon">📊</div>
+        <span class="logo-text">TableVision</span>
+        <span class="logo-badge">AI-Powered</span>
+      </a>
+      <div class="header-actions">
+        <button class="btn" id="btn-new-scan" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          New Scan
+        </button>
+      </div>
+    </header>
+
+    <!-- API Key Warning -->
+    <div class="api-key-warning" id="api-key-warning">
+      <span class="warn-icon">⚠️</span>
+      <div>
+        <strong>Gemini API key not configured.</strong> Add your key to <code>.env</code> and restart the server.
+        <a href="https://aistudio.google.com/apikey" target="_blank">Get a free API key →</a>
+      </div>
+    </div>
+
+    <!-- Hero / Upload -->
+    <section class="hero-section" id="hero-section">
+      <h1 class="hero-title">
+        Extract Tables from<br/><span class="highlight">Any Document</span>
+      </h1>
+      <p class="hero-subtitle">
+        Upload financial documents, invoices, bank statements, or any file with tabular data.
+        Our AI instantly extracts structured tables you can edit and export.
+      </p>
+
+      <div class="upload-zone" id="upload-zone">
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="upload-text">
+          <h3>Drop your document here</h3>
+          <p>or <span class="browse-link">browse files</span> from your computer</p>
+        </div>
+        <div class="upload-formats">
+          <span class="format-tag">PDF</span>
+          <span class="format-tag">PNG</span>
+          <span class="format-tag">JPG</span>
+          <span class="format-tag">WEBP</span>
+          <span class="format-tag">TIFF</span>
+        </div>
+        <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.webp,.tiff,.tif,.pdf" />
+      </div>
+    </section>
+
+    <!-- Processing -->
+    <section class="processing-section" id="processing-section">
+      <div class="processing-card">
+        <div class="scanner-animation">
+          <div class="scanner-line"></div>
+          <div class="scanner-icon">📄</div>
+        </div>
+        <div class="processing-text">
+          <h3>Analyzing Document...</h3>
+          <p>Our AI is scanning for tables and extracting structured data</p>
+          <div class="processing-filename" id="processing-filename"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="results-section" id="results-section">
+      <div class="results-header">
+        <div class="results-meta">
+          <div class="meta-chip success">
+            <span>✓</span>
+            <span class="value" id="table-count">0</span> tables extracted
+          </div>
+          <div class="meta-chip">
+            ⏱ <span class="value" id="process-time">0</span>s
+          </div>
+          <div class="meta-chip">
+            📄 <span class="value" id="result-filename"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document Info -->
+      <div class="doc-info-card" id="doc-info-card"></div>
+
+      <!-- Tables Container -->
+      <div id="tables-container"></div>
+
+      <!-- New Scan -->
+      <div class="new-scan-area">
+        <button class="btn btn-primary" id="btn-new-scan-bottom">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Scan Another Document
+        </button>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="error-section" id="error-section">
+      <div class="error-card">
+        <div class="error-icon">❌</div>
+        <h3 id="error-title">Extraction Failed</h3>
+        <p id="error-message">Something went wrong while processing your document.</p>
+        <button class="btn btn-primary" id="btn-retry">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg>
+          Try Again
+        </button>
+      </div>
+    </section>
+
+    <!-- Export Bar -->
+    <div class="export-bar" id="export-bar">
+      <span class="export-bar-label">Export</span>
+      <button class="btn btn-success" id="btn-export-csv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        CSV
+      </button>
+      <button class="btn btn-success" id="btn-export-excel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Excel
+      </button>
+      <button class="btn btn-success" id="btn-export-json">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        JSON
+      </button>
+      <button class="btn" id="btn-copy-clipboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy
+      </button>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
